@@ -1,13 +1,17 @@
-const CACHE_NAME = 'tripsense-shell-v1';
+const CACHE_NAME = 'tripsense-shell-v2';
 const SHELL_ASSETS = [
   './',
   './index.html',
+  './privacy.html',
+  './terms.html',
   './style.css',
-  './script.js',
-  './enhancements.js',
-  './chatbot.js',
+  './style.css?v=2',
+  './script.js?v=2',
+  './enhancements.js?v=2',
+  './chatbot.js?v=2',
   './tripsense-logo.png',
-  './tripsense.png',
+  './tripsense-logo.png?v=2',
+  './tripsense.png?v=2',
   './manifest.json'
 ];
 
