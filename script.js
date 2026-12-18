@@ -368,6 +368,7 @@ async function fetchWeatherData(cityData) {
 
     currentCityData = {
       city: name, country, lat, lon, aqi: aqiData.list[0].main.aqi,
+      aqiComponents: aqiData.list[0].components || {},
       temp: Math.round(weatherData.main.temp),
       feelsLike: Math.round(weatherData.main.feels_like ?? weatherData.main.temp),
       humidity: weatherData.main.humidity,

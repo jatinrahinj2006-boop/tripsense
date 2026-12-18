@@ -65,6 +65,7 @@
   <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
+<div id="weatherBackdrop" class="weather-backdrop" aria-hidden="true"></div>
 
 <!-- NAVBAR -->
 <nav class="navbar">
@@ -239,7 +240,10 @@
             <button id="favoriteBtn" class="favorite-btn" title="Add to favorites"><i data-lucide="heart"></i></button>
             <button id="shareBtn" class="share-btn" title="Share this city"><i data-lucide="share-2"></i></button>
           </div>
-          <p id="weatherDesc" class="weather-desc">Weather description</p>
+          <div class="weather-desc-row">
+            <p id="weatherDesc" class="weather-desc">Weather description</p>
+            <span id="cityDayNightBadge" class="day-night-badge hidden"></span>
+          </div>
           <p class="score-label-text" id="scoreLabel"></p>
         </div>
         <img id="weatherIcon" src="" alt="weather icon" class="weather-icon">
@@ -351,12 +355,19 @@
     <div class="essentials-card reveal" id="essentialsCard">
       <h3 class="card-title"><i data-lucide="compass"></i> Local Travel Essentials</h3>
       <div class="essentials-grid" id="essentialsGrid"></div>
+      <div class="currency-converter" id="currencyConverter"></div>
     </div>
 
-    <!-- Health Card -->
+    <!-- Health & AQI/UV Breakdown Card -->
     <div class="health-card reveal">
-      <h3 class="card-title"><i data-lucide="trending-up"></i> Health Recommendation</h3>
+      <div class="health-card-header">
+        <h3 class="card-title" style="margin-bottom:0"><i data-lucide="trending-up"></i> Air Quality, UV &amp; Health</h3>
+        <button id="toggleBreakdownBtn" class="breakdown-toggle-btn" type="button" aria-expanded="true">
+          Hide Details
+        </button>
+      </div>
       <p id="healthRec" class="health-text">--</p>
+      <div id="aqiUvBreakdown" class="aqi-uv-breakdown"></div>
     </div>
 
     <!-- Smart Packing Checklist -->

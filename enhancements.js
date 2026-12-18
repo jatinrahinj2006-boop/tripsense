@@ -270,7 +270,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Local time
         updateTimeInfo(data);
 
-        // Monthly climate strip, local essentials, and smart packing
+        // Monthly climate strip, local essentials, smart packing, backdrop, and AQI/UV breakdown
+        applyWeatherBackdrop(data);
+        renderAqiUvBreakdown(data);
         renderMonthlyClimate();
         renderLocalEssentials(data);
         renderSmartPacking(data);
@@ -345,28 +347,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 12. LOCAL ESSENTIALS STRIP ────────────────────────────────
   const COUNTRY_INFO = {
-    IN: { currency: 'INR (₹)', lang: 'Hindi / English', plug: 'Type C / D / M (230V)', emergency: '112' },
-    US: { currency: 'USD ($)', lang: 'English', plug: 'Type A / B (120V)', emergency: '911' },
-    GB: { currency: 'GBP (£)', lang: 'English', plug: 'Type G (230V)', emergency: '999 / 112' },
-    FR: { currency: 'EUR (€)', lang: 'French', plug: 'Type C / E (230V)', emergency: '112' },
-    DE: { currency: 'EUR (€)', lang: 'German', plug: 'Type C / F (230V)', emergency: '112' },
-    IT: { currency: 'EUR (€)', lang: 'Italian', plug: 'Type C / F / L (230V)', emergency: '112' },
-    ES: { currency: 'EUR (€)', lang: 'Spanish', plug: 'Type C / F (230V)', emergency: '112' },
-    NL: { currency: 'EUR (€)', lang: 'Dutch', plug: 'Type C / F (230V)', emergency: '112' },
-    CH: { currency: 'CHF (Fr)', lang: 'German / French', plug: 'Type C / J (230V)', emergency: '112' },
-    JP: { currency: 'JPY (¥)', lang: 'Japanese', plug: 'Type A / B (100V)', emergency: '110 / 119' },
-    AE: { currency: 'AED (د.إ)', lang: 'Arabic / English', plug: 'Type G (230V)', emergency: '999' },
-    TH: { currency: 'THB (฿)', lang: 'Thai', plug: 'Type A / B / C (220V)', emergency: '191' },
-    ID: { currency: 'IDR (Rp)', lang: 'Indonesian', plug: 'Type C / F (230V)', emergency: '112' },
-    SG: { currency: 'SGD (S$)', lang: 'English / Malay', plug: 'Type G (230V)', emergency: '999' },
-    MY: { currency: 'MYR (RM)', lang: 'Malay / English', plug: 'Type G (240V)', emergency: '999' },
-    KR: { currency: 'KRW (₩)', lang: 'Korean', plug: 'Type C / F (220V)', emergency: '112' },
-    VN: { currency: 'VND (₫)', lang: 'Vietnamese', plug: 'Type A / C (220V)', emergency: '113' },
-    AU: { currency: 'AUD (A$)', lang: 'English', plug: 'Type I (230V)', emergency: '000' },
-    CA: { currency: 'CAD (C$)', lang: 'English / French', plug: 'Type A / B (120V)', emergency: '911' },
-    TR: { currency: 'TRY (₺)', lang: 'Turkish', plug: 'Type C / F (230V)', emergency: '112' },
-    MV: { currency: 'MVR (Rf)', lang: 'Dhivehi / English', plug: 'Type G (230V)', emergency: '119' },
-    NP: { currency: 'NPR (₨)', lang: 'Nepali', plug: 'Type C / D / M (230V)', emergency: '100' },
+    IN: { code: 'INR', currency: 'INR (₹)', lang: 'Hindi / English', plug: 'Type C / D / M (230V)', emergency: '112' },
+    US: { code: 'USD', currency: 'USD ($)', lang: 'English', plug: 'Type A / B (120V)', emergency: '911' },
+    GB: { code: 'GBP', currency: 'GBP (£)', lang: 'English', plug: 'Type G (230V)', emergency: '999 / 112' },
+    FR: { code: 'EUR', currency: 'EUR (€)', lang: 'French', plug: 'Type C / E (230V)', emergency: '112' },
+    DE: { code: 'EUR', currency: 'EUR (€)', lang: 'German', plug: 'Type C / F (230V)', emergency: '112' },
+    IT: { code: 'EUR', currency: 'EUR (€)', lang: 'Italian', plug: 'Type C / F / L (230V)', emergency: '112' },
+    ES: { code: 'EUR', currency: 'EUR (€)', lang: 'Spanish', plug: 'Type C / F (230V)', emergency: '112' },
+    NL: { code: 'EUR', currency: 'EUR (€)', lang: 'Dutch', plug: 'Type C / F (230V)', emergency: '112' },
+    CH: { code: 'CHF', currency: 'CHF (Fr)', lang: 'German / French', plug: 'Type C / J (230V)', emergency: '112' },
+    JP: { code: 'JPY', currency: 'JPY (¥)', lang: 'Japanese', plug: 'Type A / B (100V)', emergency: '110 / 119' },
+    AE: { code: 'AED', currency: 'AED (د.إ)', lang: 'Arabic / English', plug: 'Type G (230V)', emergency: '999' },
+    TH: { code: 'THB', currency: 'THB (฿)', lang: 'Thai', plug: 'Type A / B / C (220V)', emergency: '191' },
+    ID: { code: 'IDR', currency: 'IDR (Rp)', lang: 'Indonesian', plug: 'Type C / F (230V)', emergency: '112' },
+    SG: { code: 'SGD', currency: 'SGD (S$)', lang: 'English / Malay', plug: 'Type G (230V)', emergency: '999' },
+    MY: { code: 'MYR', currency: 'MYR (RM)', lang: 'Malay / English', plug: 'Type G (240V)', emergency: '999' },
+    KR: { code: 'KRW', currency: 'KRW (₩)', lang: 'Korean', plug: 'Type C / F (220V)', emergency: '112' },
+    VN: { code: 'VND', currency: 'VND (₫)', lang: 'Vietnamese', plug: 'Type A / C (220V)', emergency: '113' },
+    AU: { code: 'AUD', currency: 'AUD (A$)', lang: 'English', plug: 'Type I (230V)', emergency: '000' },
+    CA: { code: 'CAD', currency: 'CAD (C$)', lang: 'English / French', plug: 'Type A / B (120V)', emergency: '911' },
+    TR: { code: 'TRY', currency: 'TRY (₺)', lang: 'Turkish', plug: 'Type C / F (230V)', emergency: '112' },
+    MV: { code: 'MVR', currency: 'MVR (Rf)', lang: 'Dhivehi / English', plug: 'Type G (230V)', emergency: '119' },
+    NP: { code: 'NPR', currency: 'NPR (₨)', lang: 'Nepali', plug: 'Type C / D / M (230V)', emergency: '100' },
   };
 
   function renderLocalEssentials(data) {
@@ -404,6 +406,8 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
       </div>
     `).join('');
+
+    renderCurrencyConverter(info.code);
   }
 
   // ── 13. SMART PACKING CHECKLIST ───────────────────────────────
@@ -476,5 +480,187 @@ document.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => sendBtn?.click(), 150);
     }
   });
+
+  // ── 14. WEATHER-REACTIVE & DAY/NIGHT BACKDROP ─────────────────
+  function applyWeatherBackdrop(data) {
+    const backdrop = document.getElementById('weatherBackdrop');
+    const badge = document.getElementById('cityDayNightBadge');
+    const body = document.body;
+
+    body.classList.remove(
+      'weather-clear-day', 'weather-clear-night',
+      'weather-rain', 'weather-clouds', 'weather-snow', 'weather-mist'
+    );
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const isNight = (data.sunrise && data.sunset)
+      ? (nowSec < data.sunrise || nowSec > data.sunset)
+      : Boolean(data.icon && data.icon.endsWith('n'));
+
+    const desc = (data.description || '').toLowerCase();
+    let stateClass = isNight ? 'weather-clear-night' : 'weather-clear-day';
+    let particleType = isNight ? 'star' : 'none';
+
+    if (desc.includes('rain') || desc.includes('drizzle') || desc.includes('thunder')) {
+      stateClass = 'weather-rain';
+      particleType = 'rain';
+    } else if (desc.includes('snow') || desc.includes('sleet')) {
+      stateClass = 'weather-snow';
+      particleType = 'snow';
+    } else if (desc.includes('mist') || desc.includes('fog') || desc.includes('haze') || desc.includes('smoke')) {
+      stateClass = 'weather-mist';
+      particleType = 'none';
+    } else if (desc.includes('cloud') || desc.includes('overcast')) {
+      stateClass = 'weather-clouds';
+      particleType = isNight ? 'star' : 'none';
+    }
+
+    body.classList.add(stateClass);
+
+    if (badge) {
+      badge.classList.remove('hidden', 'night');
+      if (isNight) {
+        badge.classList.add('night');
+        badge.textContent = '🌙 Local Night';
+      } else {
+        badge.textContent = '☀️ Local Day';
+      }
+    }
+
+    if (!backdrop) return;
+    backdrop.innerHTML = '';
+    const count = particleType === 'rain' ? 28 : particleType === 'snow' ? 22 : particleType === 'star' ? 24 : 0;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('span');
+      el.className = `backdrop-particle backdrop-${particleType}`;
+      el.style.left = `${(i * 37 + (i % 5) * 11) % 100}%`;
+      if (particleType === 'star') {
+        el.style.top = `${(i * 23 + (i % 7) * 9) % 65}%`;
+        el.style.animationDelay = `${(i % 6) * 0.5}s`;
+      } else {
+        el.style.top = `${-((i * 19) % 40)}px`;
+        el.style.animationDelay = `${(i % 8) * 0.35}s`;
+      }
+      backdrop.appendChild(el);
+    }
+  }
+
+  // ── 15. INTERACTIVE AQI & UV BREAKDOWN ────────────────────────
+  function renderAqiUvBreakdown(data) {
+    const box = document.getElementById('aqiUvBreakdown');
+    const toggleBtn = document.getElementById('toggleBreakdownBtn');
+    if (!box) return;
+
+    const c = data.aqiComponents || {};
+    const pollutants = [
+      { label: 'PM2.5', val: c.pm2_5, max: 75, unit: 'µg/m³' },
+      { label: 'PM10',  val: c.pm10,  max: 150, unit: 'µg/m³' },
+      { label: 'NO₂',   val: c.no2,   max: 200, unit: 'µg/m³' },
+      { label: 'O₃',    val: c.o3,    max: 180, unit: 'µg/m³' },
+    ];
+
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+    const chipsHtml = pollutants.map(p => {
+      const num = typeof p.val === 'number' ? p.val.toFixed(1) : '--';
+      const pct = typeof p.val === 'number' ? Math.min(Math.max((p.val / p.max) * 100, 6), 100) : 0;
+      const color = pct < 40 ? '#10b981' : pct < 75 ? '#f59e0b' : '#ef4444';
+      return `
+        <div class="pollutant-chip">
+          <div class="pollutant-top"><span>${esc(p.label)}</span><span>${esc(p.unit)}</span></div>
+          <div class="pollutant-val">${esc(num)}</div>
+          <div class="pollutant-bar-bg">
+            <div class="pollutant-bar-fill" style="width:${pct}%;background:${color}"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const uv = data.uvIndex || 0;
+    const uvAdvice = uv <= 2
+      ? 'UV is low — great anytime for outdoor sightseeing.'
+      : uv <= 5
+        ? 'UV is moderate — wear sunglasses around midday.'
+        : 'UV is high — best outdoor window is before 10 AM or after 4 PM; use SPF 30+.';
+
+    box.innerHTML = `
+      <div class="pollutant-grid">${chipsHtml}</div>
+      <div class="uv-window-tip">☀️ <span><strong>UV ${uv}:</strong> ${esc(uvAdvice)}</span></div>
+    `;
+
+    if (toggleBtn && !toggleBtn.dataset.bound) {
+      toggleBtn.dataset.bound = '1';
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = box.classList.toggle('hidden');
+        toggleBtn.textContent = isHidden ? 'Show Details' : 'Hide Details';
+        toggleBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+    }
+  }
+
+  // ── 16. LIVE CURRENCY CONVERTER ───────────────────────────────
+  let cachedUsdRates = null;
+  async function getUsdRates() {
+    if (cachedUsdRates) return cachedUsdRates;
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    if (!res.ok) throw new Error('Rate fetch failed');
+    const json = await res.json();
+    cachedUsdRates = { USD: 1, ...json.rates };
+    return cachedUsdRates;
+  }
+
+  async function renderCurrencyConverter(targetCurrency) {
+    const container = document.getElementById('currencyConverter');
+    if (!container) return;
+
+    if (!targetCurrency) {
+      container.innerHTML = `<span class="converter-label">💱 Live currency converter unavailable for this destination.</span>`;
+      return;
+    }
+
+    container.innerHTML = `<span class="converter-label">💱 Loading live ${targetCurrency} rate…</span>`;
+
+    try {
+      const rates = await getUsdRates();
+      if (!rates[targetCurrency]) {
+        container.innerHTML = `<span class="converter-label">💱 Live ECB rate unavailable for ${targetCurrency}.</span>`;
+        return;
+      }
+
+      const baseChoices = ['USD', 'INR', 'EUR', 'GBP', 'JPY', 'AUD'].filter(c => rates[c]);
+      const defaultFrom = targetCurrency === 'USD' ? 'INR' : 'USD';
+      const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+
+      container.innerHTML = `
+        <div class="converter-controls">
+          <span class="converter-label">💱 Quick Convert</span>
+          <input type="number" id="convAmount" class="converter-input" value="100" min="0" step="any" aria-label="Amount to convert">
+          <select id="convFrom" class="converter-select" aria-label="Source currency">
+            ${baseChoices.map(c => `<option value="${c}" ${c === defaultFrom ? 'selected' : ''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="converter-result" id="convResult">-- ${esc(targetCurrency)}</div>
+      `;
+
+      const amountEl = document.getElementById('convAmount');
+      const fromEl = document.getElementById('convFrom');
+      const resultEl = document.getElementById('convResult');
+
+      function updateConv() {
+        const amt = parseFloat(amountEl?.value) || 0;
+        const from = fromEl?.value || 'USD';
+        const inUsd = amt / rates[from];
+        const converted = inUsd * rates[targetCurrency];
+        if (resultEl) {
+          resultEl.textContent = `${amt} ${from} = ${converted.toLocaleString('en-US', { maximumFractionDigits: 2 })} ${targetCurrency}`;
+        }
+      }
+
+      amountEl?.addEventListener('input', updateConv);
+      fromEl?.addEventListener('change', updateConv);
+      updateConv();
+    } catch {
+      container.innerHTML = `<span class="converter-label">💱 Could not load live exchange rates right now.</span>`;
+    }
+  }
 
 }); // end DOMContentLoaded
