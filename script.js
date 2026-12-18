@@ -1,5 +1,18 @@
 let userLocation = "Pune";
 let currentCityData = null;
+let tempUnit = localStorage.getItem('tempUnit') || 'C';
+
+function convertTemp(celsius) {
+  return tempUnit === 'F' ? Math.round((celsius * 9) / 5 + 32) : Math.round(celsius);
+}
+
+function formatTemp(celsius) {
+  return `${convertTemp(celsius)}°${tempUnit}`;
+}
+
+window.convertTemp = convertTemp;
+window.formatTemp = formatTemp;
+window.getTempUnit = () => tempUnit;
 
 // DOM Elements
 const cityInput = document.getElementById('cityInput');
@@ -347,13 +360,16 @@ async function fetchWeatherData(cityData) {
     const uvData = await uvRes.json();
 
     currentCityData = {
-      city: name, country, aqi: aqiData.list[0].main.aqi,
-      temp: Math.round(weatherData.main.temp), humidity: weatherData.main.humidity,
+      city: name, country, lat, lon, aqi: aqiData.list[0].main.aqi,
+      temp: Math.round(weatherData.main.temp),
+      feelsLike: Math.round(weatherData.main.feels_like ?? weatherData.main.temp),
+      humidity: weatherData.main.humidity,
       windSpeed: weatherData.wind.speed, description: weatherData.weather[0].description,
       icon: weatherData.weather[0].icon, timezone: weatherData.timezone,
       sunrise: weatherData.sys.sunrise, sunset: weatherData.sys.sunset,
       visibility: weatherData.visibility, uvIndex: Math.round(uvData.value),
-      forecast: forecastData.list.filter((_, i) => i % 8 === 0).slice(0, 5)
+      forecast: forecastData.list.filter((_, i) => i % 8 === 0).slice(0, 5),
+      hourly: forecastData.list.slice(0, 8)
     };
 
     displayResults(currentCityData);
@@ -370,6 +386,13 @@ async function fetchWeatherData(cityData) {
 function displayResults(data) {
   // Store data globally for enhancements.js to use
   window.currentCityData = data;
+
+  // Sync shareable URL deep link (?city=...)
+  if (data.city && window.history?.replaceState) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('city', data.city);
+    window.history.replaceState(null, '', url.toString());
+  }
   
   // City name and weather description
   document.getElementById('cityName').textContent = data.city;
@@ -381,8 +404,8 @@ function displayResults(data) {
   const aqiLabels = { 1: 'Good', 2: 'Fair', 3: 'Moderate', 4: 'Poor', 5: 'Very Poor' };
   document.getElementById('aqiLabel').textContent = aqiLabels[data.aqi] || 'Unknown';
   
-  document.getElementById('tempValue').textContent = `${data.temp}°C`;
-  document.getElementById('feelsLike').textContent = `Feels like ${data.temp}°C`;
+  document.getElementById('tempValue').textContent = formatTemp(data.temp);
+  document.getElementById('feelsLike').textContent = `Feels like ${formatTemp(data.feelsLike ?? data.temp)}`;
   
   document.getElementById('humidityValue').textContent = `${data.humidity}%`;
   document.getElementById('windSpeed').textContent = `Wind: ${data.windSpeed} m/s`;
@@ -422,7 +445,7 @@ function displayResults(data) {
     healthEl.textContent = 'Air quality is poor. Consider wearing a mask and avoiding outdoor activities.';
   }
   
-  // Forecast
+  // Forecast (5-Day + Hourly + Chart)
   const forecastGrid = document.getElementById('forecastGrid');
   if (forecastGrid && data.forecast) {
     forecastGrid.innerHTML = data.forecast.map(day => {
@@ -432,13 +455,34 @@ function displayResults(data) {
         <div class="forecast-item">
           <div class="forecast-day">${dayName}</div>
           <img class="forecast-icon" src="https://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png" alt="${day.weather[0].description}">
-          <div class="forecast-temp">${Math.round(day.main.temp)}°</div>
-          <div class="forecast-feels">Feels ${Math.round(day.main.feels_like)}°</div>
+          <div class="forecast-temp">${convertTemp(day.main.temp)}°</div>
+          <div class="forecast-feels">Feels ${convertTemp(day.main.feels_like)}°</div>
           <div class="forecast-desc">${day.weather[0].main}</div>
         </div>
       `;
     }).join('');
   }
+
+  const hourlyGrid = document.getElementById('hourlyGrid');
+  if (hourlyGrid && data.hourly) {
+    hourlyGrid.innerHTML = data.hourly.map(slot => {
+      const cityMs = (slot.dt + (data.timezone || 0)) * 1000;
+      const d = new Date(cityMs);
+      const hr = d.getUTCHours().toString().padStart(2, '0') + ':00';
+      const pop = Math.round((slot.pop || 0) * 100);
+      return `
+        <div class="hourly-item">
+          <div class="hourly-time">${hr}</div>
+          <img class="hourly-icon" src="https://openweathermap.org/img/wn/${slot.weather[0].icon}@2x.png" alt="${slot.weather[0].description}">
+          <div class="hourly-temp">${convertTemp(slot.main.temp)}°</div>
+          <div class="hourly-pop">💧 ${pop}%</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  const activeTab = document.querySelector('.forecast-tab.active')?.dataset.tab || 'daily';
+  renderForecastChart(activeTab === 'hourly' ? (data.hourly || []) : (data.forecast || []), activeTab === 'hourly', data.timezone || 0);
   
   // Flight link
   const flightLink = document.getElementById('flightLink');
@@ -872,14 +916,14 @@ shareBtn?.addEventListener('click', () => {
 
 document.getElementById('shareWhatsApp')?.addEventListener('click', () => {
   if (!currentCityData) return;
-  const text = `Check out ${currentCityData.city} on TripSense! Temperature: ${currentCityData.temp}°C, Air Quality: ${currentCityData.aqi}/5`;
+  const text = `Check out ${currentCityData.city} on TripSense! Temperature: ${formatTemp(currentCityData.temp)}, Air Quality: ${currentCityData.aqi}/5 — ${window.location.href}`;
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 });
 
 document.getElementById('shareTwitter')?.addEventListener('click', () => {
   if (!currentCityData) return;
-  const text = `Exploring ${currentCityData.city} via TripSense! 🌤️ ${currentCityData.temp}°C | Air Quality: ${currentCityData.aqi}/5`;
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank');
+  const text = `Exploring ${currentCityData.city} via TripSense! 🌤️ ${formatTemp(currentCityData.temp)} | Air Quality: ${currentCityData.aqi}/5`;
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(window.location.href)}`, '_blank');
 });
 
 document.getElementById('shareFacebook')?.addEventListener('click', () => {
@@ -925,3 +969,115 @@ if (localStorage.getItem('darkMode') === 'true') {
   const icon = darkModeBtn?.querySelector('i');
   if (icon) icon.setAttribute('data-lucide', 'sun');
 }
+
+// Unit Toggle (°C / °F)
+const unitToggleBtn = document.getElementById('unitToggleBtn');
+function syncUnitToggleUI() {
+  if (!unitToggleBtn) return;
+  unitToggleBtn.querySelectorAll('.unit-opt').forEach(opt => {
+    opt.classList.toggle('active', opt.dataset.unit === tempUnit);
+  });
+}
+syncUnitToggleUI();
+
+unitToggleBtn?.addEventListener('click', () => {
+  tempUnit = tempUnit === 'C' ? 'F' : 'C';
+  localStorage.setItem('tempUnit', tempUnit);
+  syncUnitToggleUI();
+  if (window.currentCityData) {
+    displayResults(window.currentCityData);
+  }
+});
+
+// Forecast Chart + Tab Switcher
+function renderForecastChart(items, isHourly, timezoneOffset = 0) {
+  const container = document.getElementById('forecastChart');
+  if (!container || !items || items.length < 2) {
+    if (container) container.innerHTML = '';
+    return;
+  }
+  const temps = items.map(i => convertTemp(i.main.temp));
+  const minT = Math.min(...temps);
+  const maxT = Math.max(...temps);
+  const range = Math.max(maxT - minT, 1);
+
+  const W = 680, H = 110, padX = 36, padTop = 26, padBot = 24;
+  const usableW = W - padX * 2;
+  const usableH = H - padTop - padBot;
+
+  const pts = items.map((item, idx) => {
+    const x = padX + (idx / (items.length - 1)) * usableW;
+    const y = padTop + (1 - (temps[idx] - minT) / range) * usableH;
+    let label = '';
+    if (isHourly) {
+      const d = new Date((item.dt + timezoneOffset) * 1000);
+      label = d.getUTCHours().toString().padStart(2, '0') + ':00';
+    } else {
+      label = new Date(item.dt * 1000).toLocaleDateString('en-US', { weekday: 'short' });
+    }
+    return { x, y, t: temps[idx], label };
+  });
+
+  // Smooth cubic bezier path
+  let linePath = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const cx = (pts[i].x + pts[i + 1].x) / 2;
+    linePath += ` C ${cx} ${pts[i].y}, ${cx} ${pts[i + 1].y}, ${pts[i + 1].x} ${pts[i + 1].y}`;
+  }
+  const areaPath = `${linePath} L ${pts[pts.length - 1].x} ${H - padBot + 6} L ${pts[0].x} ${H - padBot + 6} Z`;
+
+  const dotsSvg = pts.map(p => `
+    <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#06b6d4" stroke="#ffffff" stroke-width="2"/>
+    <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${p.t}°</text>
+    <text x="${p.x}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="600" fill="currentColor" opacity="0.6">${p.label}</text>
+  `).join('');
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="forecastAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.01"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaPath}" fill="url(#forecastAreaGrad)"/>
+      <path d="${linePath}" fill="none" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round"/>
+      ${dotsSvg}
+    </svg>
+  `;
+}
+
+document.querySelectorAll('.forecast-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.forecast-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+
+    const isHourly = tab.dataset.tab === 'hourly';
+    document.getElementById('forecastGrid')?.classList.toggle('hidden', isHourly);
+    document.getElementById('hourlyGrid')?.classList.toggle('hidden', !isHourly);
+    if (window.currentCityData) {
+      renderForecastChart(
+        isHourly ? (window.currentCityData.hourly || []) : (window.currentCityData.forecast || []),
+        isHourly,
+        window.currentCityData.timezone || 0
+      );
+    }
+  });
+});
+
+// URL Deep Link (?city=Tokyo)
+window.addEventListener('DOMContentLoaded', () => {
+  const cityParam = new URLSearchParams(window.location.search).get('city');
+  if (cityParam && cityParam.trim()) {
+    cityInput.value = cityParam.trim();
+    fetchCityData(cityParam.trim());
+  }
+
+  if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+});

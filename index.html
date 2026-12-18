@@ -51,8 +51,10 @@
   </script>
 
   <!-- Favicon -->
-  <link rel="icon" href="tripsense.png" type="image/png">
-  <link rel="apple-touch-icon" href="tripsense-logo.png">
+  <link rel="icon" href="tripsense.png?v=2" type="image/png">
+  <link rel="apple-touch-icon" href="tripsense-logo.png?v=2">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0891b2">
 
   <!-- Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -60,17 +62,22 @@
   
   <!-- Scripts & Styles -->
   <script src="https://unpkg.com/lucide@0.383.0/dist/umd/lucide.min.js" integrity="sha384-wHFvAtjmgnkA2PJcMsDaCgdipf7X7YV44X/igbLHpvGiq6T5/PvFKl93grpvtbQT" crossorigin="anonymous"></script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
 <!-- NAVBAR -->
 <nav class="navbar">
   <div class="logo" onclick="scrollToTop()">
-    <img src="tripsense-logo.png" alt="TripSense Logo">
+    <img src="tripsense-logo.png?v=2" alt="TripSense Logo">
     <span>TripSense</span>
   </div>
   <div class="nav-actions">
+    <button id="unitToggleBtn" class="unit-toggle-btn" title="Switch temperature unit (°C / °F)" aria-label="Toggle temperature unit">
+      <span class="unit-opt active" data-unit="C">°C</span>
+      <span class="unit-divider">/</span>
+      <span class="unit-opt" data-unit="F">°F</span>
+    </button>
     <button id="compareBtn" class="compare-btn" title="Compare two cities">
       <i data-lucide="columns-2"></i>
       <span>Compare</span>
@@ -296,9 +303,13 @@
       <div class="best-time-banner reveal" style="transition-delay:0.4s">
         <div class="best-time-icon"><i data-lucide="calendar"></i></div>
         <div class="best-time-content">
-          <span class="best-time-label">Best Time to Visit</span>
+          <div class="best-time-top">
+            <span class="best-time-label">Best Time to Visit</span>
+            <span class="season-badge" id="seasonBadge">--</span>
+          </div>
           <span class="best-time-months" id="bestMonth">--</span>
           <span class="best-time-reason" id="bestReason">--</span>
+          <div id="monthlyClimateStrip" class="monthly-climate-strip"></div>
         </div>
       </div>
     </div>
@@ -336,16 +347,41 @@
       </div>
     </div>
 
+    <!-- Local Essentials Strip -->
+    <div class="essentials-card reveal" id="essentialsCard">
+      <h3 class="card-title"><i data-lucide="compass"></i> Local Travel Essentials</h3>
+      <div class="essentials-grid" id="essentialsGrid"></div>
+    </div>
+
     <!-- Health Card -->
     <div class="health-card reveal">
       <h3 class="card-title"><i data-lucide="trending-up"></i> Health Recommendation</h3>
       <p id="healthRec" class="health-text">--</p>
     </div>
 
+    <!-- Smart Packing Checklist -->
+    <div class="packing-card reveal" id="packingCard">
+      <div class="packing-header">
+        <h3 class="card-title" style="margin-bottom:0"><i data-lucide="backpack"></i> Smart Packing Checklist</h3>
+        <button id="askAiItineraryBtn" class="packing-ai-btn" type="button">
+          <i data-lucide="sparkles"></i> Ask AI for Itinerary
+        </button>
+      </div>
+      <div class="packing-list" id="packingList"></div>
+    </div>
+
     <!-- Forecast Card -->
     <div class="forecast-card reveal">
-      <h3 class="card-title">5-Day Forecast</h3>
+      <div class="forecast-card-header">
+        <h3 class="card-title" style="margin-bottom:0">Forecast</h3>
+        <div class="forecast-tabs" role="tablist">
+          <button class="forecast-tab active" data-tab="daily" role="tab" aria-selected="true">5-Day</button>
+          <button class="forecast-tab" data-tab="hourly" role="tab" aria-selected="false">Next 24h</button>
+        </div>
+      </div>
+      <div id="forecastChart" class="forecast-chart"></div>
       <div id="forecastGrid" class="forecast-grid"></div>
+      <div id="hourlyGrid" class="hourly-grid hidden"></div>
     </div>
 
     <!-- Hotels -->
@@ -520,9 +556,9 @@
   </div>
 </footer>
 
-<script src="script.js"></script>
-<script src="enhancements.js"></script>
-<script src="chatbot.js"></script>
+<script src="script.js?v=2"></script>
+<script src="enhancements.js?v=2"></script>
+<script src="chatbot.js?v=2"></script>
 <script>
   function quickSearch(city) {
     const input = document.getElementById('cityInput');

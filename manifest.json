@@ -1,0 +1,17 @@
+{
+  "name": "TripSense — Smart Travel & Weather Assistant",
+  "short_name": "TripSense",
+  "description": "Check live air quality, weather forecasts, packing tips, and AI travel insights for any city.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#dff0f7",
+  "theme_color": "#0891b2",
+  "icons": [
+    {
+      "src": "tripsense-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

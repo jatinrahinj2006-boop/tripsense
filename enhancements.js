@@ -248,8 +248,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const aqiEl   = document.getElementById('aqiValue');
         const tempEl  = document.getElementById('tempValue');
         const humEl   = document.getElementById('humidityValue');
+        const unit    = typeof window.getTempUnit === 'function' ? window.getTempUnit() : 'C';
+        const dispTemp = typeof window.convertTemp === 'function' ? window.convertTemp(data.temp) : data.temp;
         if (aqiEl && !isNaN(data.aqi))      animateValue(aqiEl, 0, data.aqi, 900);
-        if (tempEl && !isNaN(data.temp))    animateValue(tempEl, 0, data.temp, 900, '°C');
+        if (tempEl && !isNaN(data.temp))    animateValue(tempEl, 0, dispTemp, 900, `°${unit}`);
         if (humEl && !isNaN(data.humidity)) animateValue(humEl, 0, data.humidity, 900, '%');
 
         // Dynamic progress bars
@@ -265,8 +267,13 @@ document.addEventListener('DOMContentLoaded', () => {
         // Travel score ring
         displayTravelScore(data);
 
-        // Local time (needs timezone from weatherData — best effort)
+        // Local time
         updateTimeInfo(data);
+
+        // Monthly climate strip, local essentials, and smart packing
+        renderMonthlyClimate();
+        renderLocalEssentials(data);
+        renderSmartPacking(data);
 
         // Recent searches
         _saveRecentSearch(data.city);
@@ -284,5 +291,188 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }).observe(resultsEl, { attributes: true, attributeFilter: ['class'] });
   }
+
+  // ── 11. MONTHLY CLIMATE STRIP ─────────────────────────────────
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function parseBestMonths(text) {
+    const active = new Set();
+    const parts = (text || '').split(',').map(s => s.trim());
+    parts.forEach(part => {
+      const range = part.split('-').map(m => MONTHS.findIndex(x => m.toLowerCase().startsWith(x.toLowerCase())));
+      if (range.length === 2 && range[0] >= 0 && range[1] >= 0) {
+        let i = range[0];
+        while (true) {
+          active.add(i);
+          if (i === range[1]) break;
+          i = (i + 1) % 12;
+        }
+      } else if (range[0] >= 0) {
+        active.add(range[0]);
+      }
+    });
+    return active;
+  }
+
+  function renderMonthlyClimate() {
+    const strip = document.getElementById('monthlyClimateStrip');
+    const badge = document.getElementById('seasonBadge');
+    const bestText = document.getElementById('bestMonth')?.textContent || '';
+    if (!strip) return;
+
+    const bestSet = parseBestMonths(bestText);
+    const nowMonth = new Date().getMonth();
+
+    strip.innerHTML = MONTHS.map((m, idx) => {
+      const cls = ['month-pill'];
+      if (bestSet.has(idx)) cls.push('best');
+      if (idx === nowMonth) cls.push('current');
+      return `<div class="${cls.join(' ')}" title="${idx === nowMonth ? 'Current month' : m}">${m}</div>`;
+    }).join('');
+
+    if (badge) {
+      badge.classList.remove('shoulder', 'offpeak');
+      if (bestSet.has(nowMonth)) {
+        badge.textContent = 'Peak Season Now';
+      } else if (bestSet.has((nowMonth + 1) % 12) || bestSet.has((nowMonth + 11) % 12)) {
+        badge.textContent = 'Shoulder Season';
+        badge.classList.add('shoulder');
+      } else {
+        badge.textContent = 'Off-Peak Now';
+        badge.classList.add('offpeak');
+      }
+    }
+  }
+
+  // ── 12. LOCAL ESSENTIALS STRIP ────────────────────────────────
+  const COUNTRY_INFO = {
+    IN: { currency: 'INR (₹)', lang: 'Hindi / English', plug: 'Type C / D / M (230V)', emergency: '112' },
+    US: { currency: 'USD ($)', lang: 'English', plug: 'Type A / B (120V)', emergency: '911' },
+    GB: { currency: 'GBP (£)', lang: 'English', plug: 'Type G (230V)', emergency: '999 / 112' },
+    FR: { currency: 'EUR (€)', lang: 'French', plug: 'Type C / E (230V)', emergency: '112' },
+    DE: { currency: 'EUR (€)', lang: 'German', plug: 'Type C / F (230V)', emergency: '112' },
+    IT: { currency: 'EUR (€)', lang: 'Italian', plug: 'Type C / F / L (230V)', emergency: '112' },
+    ES: { currency: 'EUR (€)', lang: 'Spanish', plug: 'Type C / F (230V)', emergency: '112' },
+    NL: { currency: 'EUR (€)', lang: 'Dutch', plug: 'Type C / F (230V)', emergency: '112' },
+    CH: { currency: 'CHF (Fr)', lang: 'German / French', plug: 'Type C / J (230V)', emergency: '112' },
+    JP: { currency: 'JPY (¥)', lang: 'Japanese', plug: 'Type A / B (100V)', emergency: '110 / 119' },
+    AE: { currency: 'AED (د.إ)', lang: 'Arabic / English', plug: 'Type G (230V)', emergency: '999' },
+    TH: { currency: 'THB (฿)', lang: 'Thai', plug: 'Type A / B / C (220V)', emergency: '191' },
+    ID: { currency: 'IDR (Rp)', lang: 'Indonesian', plug: 'Type C / F (230V)', emergency: '112' },
+    SG: { currency: 'SGD (S$)', lang: 'English / Malay', plug: 'Type G (230V)', emergency: '999' },
+    MY: { currency: 'MYR (RM)', lang: 'Malay / English', plug: 'Type G (240V)', emergency: '999' },
+    KR: { currency: 'KRW (₩)', lang: 'Korean', plug: 'Type C / F (220V)', emergency: '112' },
+    VN: { currency: 'VND (₫)', lang: 'Vietnamese', plug: 'Type A / C (220V)', emergency: '113' },
+    AU: { currency: 'AUD (A$)', lang: 'English', plug: 'Type I (230V)', emergency: '000' },
+    CA: { currency: 'CAD (C$)', lang: 'English / French', plug: 'Type A / B (120V)', emergency: '911' },
+    TR: { currency: 'TRY (₺)', lang: 'Turkish', plug: 'Type C / F (230V)', emergency: '112' },
+    MV: { currency: 'MVR (Rf)', lang: 'Dhivehi / English', plug: 'Type G (230V)', emergency: '119' },
+    NP: { currency: 'NPR (₨)', lang: 'Nepali', plug: 'Type C / D / M (230V)', emergency: '100' },
+  };
+
+  function renderLocalEssentials(data) {
+    const grid = document.getElementById('essentialsGrid');
+    if (!grid) return;
+    const code = (data.country || '').toUpperCase();
+    const info = COUNTRY_INFO[code] || {
+      currency: code ? `Local (${code})` : 'Local Currency',
+      lang: 'Local / English',
+      plug: 'Universal Adapter',
+      emergency: '112 / 911'
+    };
+
+    const userOffsetMin = -new Date().getTimezoneOffset();
+    const cityOffsetMin = Math.round((data.timezone || 0) / 60);
+    const diffHours = (cityOffsetMin - userOffsetMin) / 60;
+    const diffStr = diffHours === 0
+      ? 'Same as your time'
+      : `${diffHours > 0 ? '+' : ''}${Number.isInteger(diffHours) ? diffHours : diffHours.toFixed(1)}h from you`;
+
+    const items = [
+      { icon: '💱', label: 'Currency', val: info.currency },
+      { icon: '🗣️', label: 'Language', val: info.lang },
+      { icon: '🔌', label: 'Power Plug', val: info.plug },
+      { icon: '🕒', label: 'Time Diff', val: `${diffStr} · SOS ${info.emergency}` },
+    ];
+
+    grid.innerHTML = items.map(it => `
+      <div class="essential-item">
+        <div class="essential-icon">${it.icon}</div>
+        <div>
+          <div class="essential-label">${it.label}</div>
+          <div class="essential-val">${it.val}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── 13. SMART PACKING CHECKLIST ───────────────────────────────
+  function renderSmartPacking(data) {
+    const list = document.getElementById('packingList');
+    if (!list) return;
+
+    const items = ['Passport / ID & Travel Docs', 'Phone Charger & Power Bank'];
+    const maxPop = Math.max(0, ...(data.hourly || []).map(h => h.pop || 0));
+    const desc = (data.description || '').toLowerCase();
+
+    if (maxPop >= 0.35 || desc.includes('rain') || desc.includes('drizzle') || desc.includes('storm')) {
+      items.push('Compact Umbrella / Rain Jacket');
+    }
+    if (data.temp >= 26) {
+      items.push('Breathable Cotton / Linen Wear', 'Reusable Water Bottle');
+    } else if (data.temp <= 14) {
+      items.push('Warm Jacket / Thermal Layers', 'Lip Balm & Moisturizer');
+    } else {
+      items.push('Light Layer / Windbreaker');
+    }
+    if ((data.uvIndex || 0) >= 5) {
+      items.push('SPF 50+ Sunscreen & Sunglasses');
+    }
+    if (data.aqi >= 4) {
+      items.push('KN95 / N95 Air Mask');
+    }
+    if (data.humidity >= 75) {
+      items.push('Quick-Dry Clothing & Wipes');
+    }
+    items.push('Comfortable Walking Shoes');
+
+    const storageKey = `packing_${(data.city || '').toLowerCase()}`;
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+
+    list.innerHTML = items.map((item, idx) => {
+      const checked = !!saved[item];
+      return `
+        <label class="packing-item ${checked ? 'checked' : ''}">
+          <input type="checkbox" data-item="${item}" ${checked ? 'checked' : ''}>
+          <span>${item}</span>
+        </label>
+      `;
+    }).join('');
+
+    list.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const label = cb.closest('.packing-item');
+        label?.classList.toggle('checked', cb.checked);
+        saved[cb.dataset.item] = cb.checked;
+        localStorage.setItem(storageKey, JSON.stringify(saved));
+      });
+    });
+  }
+
+  document.getElementById('askAiItineraryBtn')?.addEventListener('click', () => {
+    const city = window.currentCityData?.city;
+    if (!city) return;
+    const toggle = document.getElementById('chatbotToggle');
+    const container = document.getElementById('chatbotContainer');
+    const input = document.getElementById('chatbotInput');
+    const sendBtn = document.getElementById('chatbotSend');
+
+    if (container?.classList.contains('hidden')) {
+      toggle?.click();
+    }
+    if (input) {
+      input.value = `Create a smart 3-day itinerary and packing tips for ${city} based on the current weather.`;
+      setTimeout(() => sendBtn?.click(), 150);
+    }
+  });
 
 }); // end DOMContentLoaded

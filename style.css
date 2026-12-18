@@ -1004,6 +1004,29 @@ footer {
 .navbar.scrolled .logo img { width: 34px; height: 34px; }
 
 /* === 3. COMPARE BUTTON === */
+/* Unit Toggle Pill */
+.unit-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 11px;
+  border-radius: 50px;
+  border: 1.5px solid rgba(8,145,178,0.25);
+  background: rgba(8,145,178,0.07);
+  color: var(--text-gray);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.unit-toggle-btn:hover { background: rgba(8,145,178,0.15); border-color: var(--primary); }
+.unit-toggle-btn .unit-opt { opacity: 0.5; transition: opacity 0.2s, color 0.2s; }
+.unit-toggle-btn .unit-opt.active { opacity: 1; color: var(--primary); }
+.unit-toggle-btn .unit-divider { opacity: 0.35; }
+body.dark .unit-toggle-btn { border-color: rgba(103,232,249,0.25); background: rgba(103,232,249,0.08); }
+body.dark .unit-toggle-btn .unit-opt.active { color: #67e8f9; }
+
 .compare-btn {
   padding: 0.52rem 1rem;
   border-radius: 50px;
@@ -1058,6 +1081,14 @@ footer {
   background-size: 200% 100%;
   animation: skeleton-pulse 1.5s ease-in-out infinite;
 }
+body.dark .skeleton-line,
+body.dark .skeleton-circle,
+body.dark .skeleton-stat,
+body.dark .skeleton-health,
+body.dark .skeleton-forecast-item {
+  background: linear-gradient(90deg, rgba(103,232,249,0.04) 25%, rgba(103,232,249,0.11) 50%, rgba(103,232,249,0.04) 75%);
+  background-size: 200% 100%;
+}
 .skeleton-title { width: 220px; height: 32px; }
 .skeleton-circle { width: 64px; height: 64px; border-radius: 50%; }
 .skeleton-stats-grid {
@@ -1079,6 +1110,254 @@ footer {
 @media (max-width: 480px) {
   .skeleton-stats-grid { grid-template-columns: 1fr; }
   .skeleton-forecast-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* === FORECAST TABS, CHART & HOURLY === */
+.forecast-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.forecast-tabs {
+  display: inline-flex;
+  background: rgba(8,145,178,0.08);
+  padding: 4px;
+  border-radius: 50px;
+  gap: 4px;
+}
+body.dark .forecast-tabs { background: rgba(103,232,249,0.08); }
+.forecast-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-gray);
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.forecast-tab.active {
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(8,145,178,0.3);
+}
+.forecast-chart {
+  width: 100%;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+.forecast-chart svg {
+  width: 100%;
+  height: 110px;
+  display: block;
+}
+.hourly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+  gap: 0.7rem;
+}
+.hourly-item {
+  background: rgba(8,145,178,0.05);
+  border: 1px solid rgba(8,145,178,0.1);
+  border-radius: 16px;
+  padding: 0.85rem 0.5rem;
+  text-align: center;
+  transition: var(--transition);
+}
+.hourly-item:hover { transform: translateY(-3px); border-color: rgba(8,145,178,0.3); }
+body.dark .hourly-item { background: rgba(103,232,249,0.05); border-color: rgba(103,232,249,0.1); }
+.hourly-time { font-size: 0.78rem; font-weight: 700; color: var(--text-gray); }
+.hourly-icon { width: 42px; height: 42px; margin: 2px auto; }
+.hourly-temp { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); }
+.hourly-pop { font-size: 0.72rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+body.dark .hourly-pop { color: #67e8f9; }
+
+/* === SEASONAL CLIMATE STRIP, ESSENTIALS & SMART PACKING === */
+.best-time-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.season-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 50px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.season-badge.shoulder {
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.season-badge.offpeak {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--text-gray);
+  border-color: rgba(100, 116, 139, 0.28);
+}
+body.dark .season-badge { color: #34d399; }
+body.dark .season-badge.shoulder { color: #fbbf24; }
+
+.monthly-climate-strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 0.75rem;
+  width: 100%;
+}
+.month-pill {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 2px;
+  border-radius: 8px;
+  background: rgba(8,145,178,0.08);
+  color: var(--text-gray);
+  transition: var(--transition);
+}
+.month-pill.best {
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  color: #ffffff;
+}
+.month-pill.current {
+  outline: 2px solid #f59e0b;
+  outline-offset: 1px;
+}
+body.dark .month-pill { background: rgba(103,232,249,0.08); }
+@media (max-width: 560px) {
+  .monthly-climate-strip { grid-template-columns: repeat(6, 1fr); }
+}
+
+.essentials-card, .packing-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-lg);
+  padding: 1.6rem 2rem;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.3rem;
+}
+.essentials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.9rem;
+}
+.essential-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  background: rgba(8,145,178,0.05);
+  border: 1px solid rgba(8,145,178,0.1);
+}
+body.dark .essential-item { background: rgba(103,232,249,0.05); border-color: rgba(103,232,249,0.1); }
+.essential-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: rgba(8,145,178,0.12);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.05rem;
+}
+body.dark .essential-icon { background: rgba(103,232,249,0.12); color: #67e8f9; }
+.essential-label { font-size: 0.72rem; font-weight: 700; color: var(--text-gray); text-transform: uppercase; letter-spacing: 0.04em; }
+.essential-val { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); }
+
+.packing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.packing-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(8,145,178,0.3);
+  transition: var(--transition);
+}
+.packing-ai-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(8,145,178,0.4); }
+.packing-ai-btn svg { width: 15px; height: 15px; }
+
+.packing-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+}
+.packing-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: rgba(8,145,178,0.05);
+  border: 1px solid rgba(8,145,178,0.1);
+  cursor: pointer;
+  transition: var(--transition);
+  user-select: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+body.dark .packing-item { background: rgba(103,232,249,0.05); border-color: rgba(103,232,249,0.1); }
+.packing-item input { accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
+.packing-item.checked { opacity: 0.55; text-decoration: line-through; }
+
+/* === GLASSMORPHISM & MICRO-TYPOGRAPHY POLISH === */
+.main-card,
+.map-card,
+.time-info-card,
+.health-card,
+.forecast-card,
+.essentials-card,
+.packing-card,
+.hotels-section {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(8, 145, 178, 0.12);
+}
+
+body.dark .main-card,
+body.dark .map-card,
+body.dark .time-info-card,
+body.dark .health-card,
+body.dark .forecast-card,
+body.dark .essentials-card,
+body.dark .packing-card,
+body.dark .hotels-section {
+  background: rgba(22, 34, 48, 0.82);
+  border: 1px solid rgba(103, 232, 249, 0.12);
+}
+
+.card-title {
+  letter-spacing: -0.01em;
+}
+
+.stat-label-small {
+  letter-spacing: 0.05em;
 }
 
 /* === 6. TRAVEL SCORE RING === */
