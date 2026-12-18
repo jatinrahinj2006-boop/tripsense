@@ -10,9 +10,16 @@ function formatTemp(celsius) {
   return `${convertTemp(celsius)}°${tempUnit}`;
 }
 
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
 window.convertTemp = convertTemp;
 window.formatTemp = formatTemp;
 window.getTempUnit = () => tempUnit;
+window.escapeHtml = escapeHtml;
 
 // DOM Elements
 const cityInput = document.getElementById('cityInput');
@@ -453,11 +460,11 @@ function displayResults(data) {
       const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
       return `
         <div class="forecast-item">
-          <div class="forecast-day">${dayName}</div>
-          <img class="forecast-icon" src="https://openweathermap.org/img/wn/${day.weather[0].icon}@2x.png" alt="${day.weather[0].description}">
+          <div class="forecast-day">${escapeHtml(dayName)}</div>
+          <img class="forecast-icon" src="https://openweathermap.org/img/wn/${encodeURIComponent(day.weather[0].icon)}@2x.png" alt="${escapeHtml(day.weather[0].description)}">
           <div class="forecast-temp">${convertTemp(day.main.temp)}°</div>
           <div class="forecast-feels">Feels ${convertTemp(day.main.feels_like)}°</div>
-          <div class="forecast-desc">${day.weather[0].main}</div>
+          <div class="forecast-desc">${escapeHtml(day.weather[0].main)}</div>
         </div>
       `;
     }).join('');
@@ -472,8 +479,8 @@ function displayResults(data) {
       const pop = Math.round((slot.pop || 0) * 100);
       return `
         <div class="hourly-item">
-          <div class="hourly-time">${hr}</div>
-          <img class="hourly-icon" src="https://openweathermap.org/img/wn/${slot.weather[0].icon}@2x.png" alt="${slot.weather[0].description}">
+          <div class="hourly-time">${escapeHtml(hr)}</div>
+          <img class="hourly-icon" src="https://openweathermap.org/img/wn/${encodeURIComponent(slot.weather[0].icon)}@2x.png" alt="${escapeHtml(slot.weather[0].description)}">
           <div class="hourly-temp">${convertTemp(slot.main.temp)}°</div>
           <div class="hourly-pop">💧 ${pop}%</div>
         </div>

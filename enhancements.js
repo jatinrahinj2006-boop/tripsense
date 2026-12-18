@@ -394,12 +394,13 @@ document.addEventListener('DOMContentLoaded', () => {
       { icon: '🕒', label: 'Time Diff', val: `${diffStr} · SOS ${info.emergency}` },
     ];
 
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
     grid.innerHTML = items.map(it => `
       <div class="essential-item">
-        <div class="essential-icon">${it.icon}</div>
+        <div class="essential-icon">${esc(it.icon)}</div>
         <div>
-          <div class="essential-label">${it.label}</div>
-          <div class="essential-val">${it.val}</div>
+          <div class="essential-label">${esc(it.label)}</div>
+          <div class="essential-val">${esc(it.val)}</div>
         </div>
       </div>
     `).join('');
@@ -438,12 +439,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const storageKey = `packing_${(data.city || '').toLowerCase()}`;
     const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
 
-    list.innerHTML = items.map((item, idx) => {
+    const esc = typeof window.escapeHtml === 'function' ? window.escapeHtml : (s => String(s ?? ''));
+    list.innerHTML = items.map((item) => {
       const checked = !!saved[item];
       return `
         <label class="packing-item ${checked ? 'checked' : ''}">
-          <input type="checkbox" data-item="${item}" ${checked ? 'checked' : ''}>
-          <span>${item}</span>
+          <input type="checkbox" data-item="${esc(item)}" ${checked ? 'checked' : ''}>
+          <span>${esc(item)}</span>
         </label>
       `;
     }).join('');
