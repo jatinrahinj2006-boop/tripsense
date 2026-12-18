@@ -52,6 +52,31 @@ body {
 }
 body.dark { background: linear-gradient(160deg, #0c1a24 0%, #0a1520 100%); }
 
+/* Subtle ambient background for light & dark mode */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 75% 85%, rgba(14, 165, 233, 0.10) 0%, transparent 45%),
+    radial-gradient(rgba(8, 145, 178, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+  transition: opacity 0.4s ease;
+}
+
+body.dark::before {
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.11) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.06) 0%, transparent 40%),
+    radial-gradient(circle at 75% 85%, rgba(99, 102, 241, 0.08) 0%, transparent 45%),
+    radial-gradient(rgba(103, 232, 249, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
 /* === SCROLL REVEAL — smoother than before === */
 .reveal {
   opacity: 0;
@@ -1283,14 +1308,14 @@ body.dark .compare-winner {
 .chatbot-toggle-icon {
   width: 26px;
   height: 26px;
-  color: #0891b2;
+  color: #ffffff;
   transition: transform 0.3s ease;
   z-index: 1;
 }
 
 .chatbot-toggle:hover .chatbot-toggle-icon {
   transform: scale(1.1);
-  color: #0e7490;
+  color: #ffffff;
 }
 
 /* Badge with glass effect */
