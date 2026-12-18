@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ── 9. COMPARE CITIES MODAL ─────────────────────────────────
-  const apiKey = 'ea0fca7e491fa7f02d2db5d62c66f187'; // same key as script.js
+  const WEATHER_PROXY = 'https://tripsense-weather.jatinrahinj2006.workers.dev';
 
   async function compareCities() {
     const city1 = document.getElementById('compareCity1')?.value.trim();
@@ -179,18 +179,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       const [geo1, geo2] = await Promise.all([
-        fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${city1}&limit=1&appid=${apiKey}`).then(r => r.json()),
-        fetch(`https://api.openweathermap.org/geo/1.0/direct?q=${city2}&limit=1&appid=${apiKey}`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=geo&params=q=${encodeURIComponent(city1)}%26limit=1`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=geo&params=q=${encodeURIComponent(city2)}%26limit=1`).then(r => r.json()),
       ]);
       if (!geo1.length || !geo2.length) {
         resultsDiv.innerHTML = '<p style="text-align:center;color:#ef4444;">One or both cities not found.</p>';
         return;
       }
       const [w1, w2, aq1, aq2] = await Promise.all([
-        fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${geo1[0].lat}&lon=${geo1[0].lon}&units=metric&appid=${apiKey}`).then(r => r.json()),
-        fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${geo2[0].lat}&lon=${geo2[0].lon}&units=metric&appid=${apiKey}`).then(r => r.json()),
-        fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${geo1[0].lat}&lon=${geo1[0].lon}&appid=${apiKey}`).then(r => r.json()),
-        fetch(`https://api.openweathermap.org/data/2.5/air_pollution?lat=${geo2[0].lat}&lon=${geo2[0].lon}&appid=${apiKey}`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=weather&params=lat=${geo1[0].lat}%26lon=${geo1[0].lon}%26units=metric`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=weather&params=lat=${geo2[0].lat}%26lon=${geo2[0].lon}%26units=metric`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=air_pollution&params=lat=${geo1[0].lat}%26lon=${geo1[0].lon}`).then(r => r.json()),
+        fetch(`${WEATHER_PROXY}?endpoint=air_pollution&params=lat=${geo2[0].lat}%26lon=${geo2[0].lon}`).then(r => r.json()),
       ]);
       const d1 = { name: geo1[0].name, temp: Math.round(w1.main.temp), humidity: w1.main.humidity, wind: w1.wind.speed.toFixed(1), aqi: aq1.list[0].main.aqi };
       const d2 = { name: geo2[0].name, temp: Math.round(w2.main.temp), humidity: w2.main.humidity, wind: w2.wind.speed.toFixed(1), aqi: aq2.list[0].main.aqi };

@@ -1,0 +1,27 @@
+# Local key backups
+private key backup/
+
+# TLS / Private Keys & Certificates
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Environment / Secrets
+.env
+.env.*
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
