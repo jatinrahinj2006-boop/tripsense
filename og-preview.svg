@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#071923"/>
+      <stop offset="55%" stop-color="#0c2635"/>
+      <stop offset="100%" stop-color="#083344"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="22%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="75%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#ea580c"/>
+    </radialGradient>
+    <linearGradient id="wingLight" x1="15%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#a5f3fc"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#0891b2"/>
+    </linearGradient>
+    <linearGradient id="wingDark" x1="20%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="55%" stop-color="#0e7490"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow1)"/>
+  <rect width="1200" height="630" fill="url(#glow2)"/>
+
+  <!-- 3D Logo Emblem (Left) -->
+  <g transform="translate(115, 115) scale(0.78)">
+    <path d="M 76 356 C 154 416, 332 414, 434 328" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="26" stroke-linecap="round"/>
+    <circle cx="352" cy="148" r="64" fill="url(#sunGrad)"/>
+    <ellipse cx="332" cy="126" rx="22" ry="13" transform="rotate(-28 332 126)" fill="#ffffff" fill-opacity="0.5"/>
+    <path d="M 88 228 L 414 102 L 246 276 L 88 228 Z" fill="url(#wingLight)"/>
+    <path d="M 414 102 L 292 414 L 246 276 L 414 102 Z" fill="url(#wingDark)"/>
+    <path d="M 98 226 L 404 108 L 247 271" stroke="#ecfeff" stroke-opacity="0.65" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Title & Tagline (Right) -->
+  <g transform="translate(560, 210)">
+    <rect x="0" y="-44" width="210" height="32" rx="16" fill="#06b6d4" fill-opacity="0.16" stroke="#22d3ee" stroke-opacity="0.4"/>
+    <text x="105" y="-23" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="#67e8f9">DISCOVER SMARTER</text>
+
+    <text x="0" y="54" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800" fill="#ffffff">Trip<tspan fill="#22d3ee">Sense</tspan></text>
+    <text x="0" y="106" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="500" fill="#cbd5e1">Live Weather, Air Quality &amp; AI Travel Insights</text>
+
+    <g transform="translate(0, 152)">
+      <rect x="0" y="0" width="155" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="77" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">5-Day &amp; 24h</text>
+
+      <rect x="170" y="0" width="155" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="247" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">Smart Packing</text>
+
+      <rect x="340" y="0" width="155" height="38" rx="19" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="417" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#e2e8f0">AI Assistant</text>
+    </g>
+  </g>
+</svg>
